@@ -5,11 +5,15 @@ jobs:
       - image: cimg/base:2026.06
     resource_class: small
     steps:
+      - checkout
       - run:
           name: Verify Linux runner and deterministic computation
           command: |
             set -eu
             test "$(uname -s)" = Linux
+            test -n "$CIRCLE_SHA1"
+            test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
+            printf 'CHECKOUT SHA %s\n' "$CIRCLE_SHA1"
             test "$((6 * 7))" = 42
             printf '%s\n' 'CI CANARY PASS'
 workflows:
